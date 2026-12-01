@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_provider.dart';
+import '../theme.dart';
+import '../widgets/app_shell.dart' show ThemeToggleButton;
 import '../widgets/otp_input.dart';
 import '../widgets/password_rules.dart';
 
@@ -48,7 +50,11 @@ class _AuthLayout extends StatelessWidget {
         ),
       ),
     );
-    if (!wide) return Scaffold(body: SafeArea(child: form));
+    final formWithToggle = Stack(children: [
+      Positioned.fill(child: form),
+      const Positioned(top: 12, right: 12, child: SafeArea(child: ThemeToggleButton())),
+    ]);
+    if (!wide) return Scaffold(body: SafeArea(child: formWithToggle));
     return Scaffold(
       body: Row(
         children: [
@@ -56,7 +62,7 @@ class _AuthLayout extends StatelessWidget {
             child: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF4338CA), Color(0xFF6366F1), Color(0xFF0EA5E9)],
+                  colors: AppColors.heroGradient,
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -95,7 +101,7 @@ class _AuthLayout extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: form),
+          Expanded(child: formWithToggle),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_provider.dart';
+import '../services/theme_controller.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/common.dart';
 import '../widgets/password_rules.dart';
@@ -287,6 +288,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
 
+    final themeController = context.watch<ThemeController>();
+    final appearance = SectionCard(
+      title: 'Appearance',
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Text('Choose light or dark, or follow your device setting.', style: TextStyle(color: muted)),
+          SegmentedButton<ThemeMode>(
+            segments: [
+              for (final m in ThemeMode.values)
+                ButtonSegment(value: m, icon: Icon(ThemeController.icons[m]), label: Text(ThemeController.labels[m]!)),
+            ],
+            selected: {themeController.mode},
+            onSelectionChanged: (s) => themeController.setMode(s.first),
+          ),
+        ],
+      ),
+    );
+
     final error = Theme.of(context).colorScheme.error;
     final dangerZone = SectionCard(
       title: 'Delete account',
@@ -336,6 +359,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 20),
               passwordForm,
             ],
+            const SizedBox(height: 20),
+            appearance,
             const SizedBox(height: 20),
             dangerZone,
           ]),

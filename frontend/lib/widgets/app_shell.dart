@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_provider.dart';
 import '../services/notification_center.dart';
+import '../services/theme_controller.dart';
+import '../theme.dart';
 import 'common.dart';
 
 class _Dest {
@@ -53,9 +55,12 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const _Logo(),
-        actions: const [_BellButton(), SizedBox(width: 4), _UserMenu(), SizedBox(width: 8)],
+        actions: const [ThemeToggleButton(), _BellButton(), SizedBox(width: 4), _UserMenu(), SizedBox(width: 8)],
       ),
-      drawer: Drawer(child: SafeArea(child: _NavList(selected: _index, closeDrawer: true))),
+      drawer: Theme(
+        data: buildSidebarTheme(Theme.of(context).brightness),
+        child: Drawer(child: SafeArea(child: _NavList(selected: _index, closeDrawer: true))),
+      ),
       body: child,
     );
   }
@@ -66,14 +71,13 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(8)),
-          child: Icon(Icons.task_alt, color: scheme.onPrimary, size: 20),
+          decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(8)),
+          child: const Icon(Icons.task_alt, color: Colors.white, size: 20),
         ),
         const SizedBox(width: 10),
         Text('TaskFlow', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
@@ -88,17 +92,28 @@ class _SideNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 24), child: _Logo()),
-            Expanded(child: _NavList(selected: selected)),
-            const Divider(height: 1),
-            const Padding(padding: EdgeInsets.all(12), child: _UserTile()),
-          ],
+    final brightness = Theme.of(context).brightness;
+    return Theme(
+      data: buildSidebarTheme(brightness),
+      child: Material(
+        color: AppColors.sidebar(brightness),
+        child: SizedBox(
+          width: 240,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 24), child: _Logo()),
+                Expanded(child: _NavList(selected: selected)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: ThemeModeSelector(pageBrightness: brightness),
+                ),
+                const Divider(height: 1),
+                const Padding(padding: EdgeInsets.all(12), child: _UserTile()),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -112,7 +127,6 @@ class _NavList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final unread = context.watch<NotificationCenter>().unread;
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -123,8 +137,6 @@ class _NavList extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: ListTile(
               selected: i == selected,
-              selectedTileColor: scheme.primaryContainer,
-              selectedColor: scheme.onPrimaryContainer,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               leading: _UnreadBadge(
                 count: _destinations[i].path == '/notifications' ? unread : 0,
@@ -215,6 +227,70 @@ class _UserMenu extends StatelessWidget {
         PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Log out'))),
       ],
       child: UserAvatar(user: user, radius: 16),
+    );
+  }
+}
+
+/// Sun / moon button for the narrow-screen app bar: flips light and dark.
+class ThemeToggleButton extends StatelessWidget {
+  const ThemeToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+      icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+      onPressed: () => context.read<ThemeController>().toggle(Theme.of(context).brightness),
+    );
+  }
+}
+
+/// Compact System / Light / Dark switch shown at the bottom of the sidebar.
+class ThemeModeSelector extends StatelessWidget {
+  const ThemeModeSelector({super.key, required this.pageBrightness});
+  final Brightness pageBrightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ThemeController>();
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(children: [
+        for (final m in ThemeMode.values)
+          Expanded(
+            child: Tooltip(
+              message: '${ThemeController.labels[m]} theme',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => controller.setMode(m),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  decoration: BoxDecoration(
+                    color: controller.mode == m ? Colors.white.withValues(alpha: 0.18) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(ThemeController.icons[m], size: 16,
+                        color: Colors.white.withValues(alpha: controller.mode == m ? 1 : 0.6)),
+                    const SizedBox(width: 5),
+                    Text(ThemeController.labels[m]!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: controller.mode == m ? FontWeight.w600 : FontWeight.w400,
+                          color: Colors.white.withValues(alpha: controller.mode == m ? 1 : 0.65),
+                        )),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
