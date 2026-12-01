@@ -63,6 +63,26 @@ class AuthTests(BaseAPITest):
         self.assertIn("username", res.data)
         self.assertIn("email", res.data)
 
+    def test_password_rules(self):
+        cases = {
+            "Sh0rt!": "at least 8 characters",
+            "lowercase1!": "uppercase",
+            "NoNumbers!": "number",
+            "NoSymbol123": "special character",
+        }
+        for i, (pw, expected) in enumerate(cases.items()):
+            res = self.client.post("/api/auth/register/", {
+                "username": f"u{i}", "email": f"u{i}@example.com", "password": pw, "password2": pw,
+            }, format="json")
+            self.assertEqual(res.status_code, 400, pw)
+            self.assertIn("password", res.data, pw)
+            self.assertTrue(any(expected in str(m) for m in res.data["password"]), (pw, res.data))
+        user = self.make_user("pwuser")
+        self.login(user)
+        res = self.client.post("/api/auth/change-password/", {"old_password": PASSWORD, "new_password": "alllowercase1!"})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("new_password", res.data)
+
     def test_protected_endpoints_require_auth(self):
         for url in ["/api/projects/", "/api/tasks/", "/api/dashboard/", "/api/auth/me/"]:
             self.assertEqual(self.client.get(url).status_code, 401, url)

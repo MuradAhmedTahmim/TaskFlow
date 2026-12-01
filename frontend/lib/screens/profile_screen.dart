@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/auth_provider.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/common.dart';
+import '../widgets/password_rules.dart';
 
 /// Asks for the password, then calls [onConfirm]. Pops `true` on success.
 class _DeleteAccountDialog extends StatefulWidget {
@@ -254,8 +255,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: _newPw,
             obscureText: true,
             decoration: InputDecoration(labelText: 'New password', errorText: _pwErrors['new_password']),
-            validator: (v) => (v == null || v.length < 8) ? 'At least 8 characters' : null,
+            validator: PasswordRule.validate,
           ),
+          PasswordChecklist(controller: _newPw),
           const SizedBox(height: 14),
           TextFormField(
             controller: _newPw2,
@@ -263,11 +265,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             decoration: const InputDecoration(labelText: 'Confirm new password'),
             validator: (v) => v != _newPw.text ? 'Passwords do not match' : null,
           ),
+          PasswordMatchHint(password: _newPw, confirm: _newPw2),
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton.tonal(
-                onPressed: _savingPw ? null : _changePassword, child: Text(_savingPw ? 'Updating…' : 'Update password')),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_oldPw, _newPw, _newPw2]),
+              builder: (context, _) {
+                final ready = _oldPw.text.isNotEmpty && PasswordRule.allMet(_newPw.text) && _newPw.text == _newPw2.text;
+                return FilledButton.tonal(
+                  onPressed: _savingPw || !ready ? null : _changePassword,
+                  child: Text(_savingPw ? 'Updating…' : 'Update password'),
+                );
+              },
+            ),
           ),
         ]),
       ),

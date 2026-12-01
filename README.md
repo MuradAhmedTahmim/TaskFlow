@@ -11,7 +11,7 @@ Web Technology course project (North East University Bangladesh, CSE).
 
 ## Features
 
-- **User management** — register, login (username *or* email), logout, view/update profile, change password, delete account (password confirmation), protected pages and API endpoints.
+- **User management** — register, login (username *or* email), logout, view/update profile, change password, delete account (password confirmation), password strength rules (8+ characters, an uppercase letter, a number and a special character) with a live checklist, enforced on the backend too, protected pages and API endpoints.
 - **Projects** — full CRUD; description, status, priority, start date, deadline; progress %, task/overdue counts.
 - **Tasks** — full CRUD; status (To Do / In Progress / Completed), priority, due date, assignee; organized by project.
 - **Dashboard** — total projects/tasks, completed/pending/overdue, assigned to me, status donut chart, 7‑day completion chart, priority breakdown, project progress, upcoming & overdue tasks, recent activity.

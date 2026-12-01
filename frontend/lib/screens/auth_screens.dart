@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_provider.dart';
+import '../widgets/password_rules.dart';
 
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -264,6 +265,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  bool get _passwordReady => PasswordRule.allMet(_password.text) && _password.text == _password2.text;
+
   Future<void> _submit() async {
     setState(() => _fieldErrors = {});
     if (!_form.currentState!.validate()) return;
@@ -330,22 +333,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _password,
               label: 'Password',
               errorText: _fieldErrors['password'],
-              validator: (v) => (v == null || v.length < 8) ? 'At least 8 characters' : null,
+              validator: PasswordRule.validate,
             ),
+            PasswordChecklist(controller: _password),
             const SizedBox(height: 16),
             _PasswordField(
               controller: _password2,
               label: 'Confirm password',
               errorText: _fieldErrors['password2'],
               validator: (v) => v != _password.text ? 'Passwords do not match' : null,
-              onSubmitted: (_) => _submit(),
+              onSubmitted: (_) => _passwordReady ? _submit() : null,
             ),
+            PasswordMatchHint(password: _password, confirm: _password2),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Create account'),
+            // Enabled only once every password rule passes and both entries match.
+            ListenableBuilder(
+              listenable: Listenable.merge([_password, _password2]),
+              builder: (context, _) => FilledButton(
+                onPressed: _busy || !_passwordReady ? null : _submit,
+                child: _busy
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Create account'),
+              ),
             ),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
