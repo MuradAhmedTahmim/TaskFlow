@@ -7,8 +7,8 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.html import escape
 
 from .models import EmailOTP
 
@@ -85,32 +85,29 @@ def verify_code(user, code):
 
 
 def _send_email(user, code):
-    minutes = int(CODE_TTL.total_seconds() // 60)
-    name = user.display_name
-    subject = f"{code} is your TaskFlow verification code"
-    text = (
-        f"Hi {name},\n\n"
-        f"Your TaskFlow verification code is: {code}\n\n"
-        f"It expires in {minutes} minutes. If you did not create a TaskFlow account, you can ignore this email.\n\n"
-        "- TaskFlow"
-    )
-    spaced = " ".join(code)
-    html = f"""\
-<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;background:#f5f6fa;padding:32px 12px">
-  <div style="max-width:460px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb">
-    <div style="background:linear-gradient(135deg,#4338ca,#6366f1,#0ea5e9);padding:22px 28px;color:#fff;font-size:20px;font-weight:700">
-      TaskFlow
-    </div>
-    <div style="padding:28px;color:#111827">
-      <p style="margin:0 0 12px;font-size:16px">Hi {escape(name)},</p>
-      <p style="margin:0 0 20px;color:#4b5563;font-size:15px">Use this code to verify your email address:</p>
-      <div style="font-size:34px;font-weight:700;letter-spacing:6px;text-align:center;background:#eef2ff;color:#4338ca;
-                  border-radius:10px;padding:16px 0;margin:0 0 20px">{spaced}</div>
-      <p style="margin:0;color:#6b7280;font-size:13px">This code expires in {minutes} minutes.
-        If you did not create a TaskFlow account, you can ignore this email.</p>
-    </div>
-  </div>
-</div>"""
+    subject, text, html = render_verification_email(user.display_name, code)
     msg = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL, [user.email])
     msg.attach_alternative(html, "text/html")
     msg.send()
+
+
+def render_verification_email(name, code):
+    """Returns (subject, plain text, HTML) for a verification email."""
+    minutes = int(CODE_TTL.total_seconds() // 60)
+    subject = f"{code} is your TaskFlow verification code"
+    text = (
+        f"Hello, {name}!\n\n"
+        "Welcome to TaskFlow. Use this code to verify your email address:\n\n"
+        f"    {code}\n\n"
+        f"It expires in {minutes} minutes. Keep it private: TaskFlow will never ask you for it.\n"
+        "If you did not create a TaskFlow account, you can ignore this email.\n\n"
+        "- TaskFlow"
+    )
+    html = render_to_string("emails/verify_email.html", {
+        "name": name,
+        "code": code,
+        "digits": list(code),
+        "minutes": minutes,
+        "year": timezone.localdate().year,
+    })
+    return subject, text, html
