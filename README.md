@@ -39,7 +39,9 @@ All relationships use foreign keys with appropriate `CASCADE` / `SET NULL` rules
 
 ## Quick start (after setup)
 
-Double-click `start.bat` in the project folder. It opens two server windows (backend on 8000, frontend on 8080) and then opens http://localhost:8080. Close those two windows to stop the app. The MySQL80 service must be running.
+Double-click `start.bat` in the project folder. It opens two server windows (backend on 8000, frontend on 8080) and then opens http://localhost:8080. Close those two windows to stop the app. Running `start.bat` again first stops the servers that are already open. The MySQL80 service must be running.
+
+The frontend window runs `serve_frontend.py`, which tells the browser not to cache files, so a new build shows up on a normal reload.
 
 ## 1. Backend setup
 
@@ -116,7 +118,7 @@ flutter run -d chrome
 The API URL defaults to `http://127.0.0.1:8000/api`. Override it with
 `--dart-define=API_BASE_URL=https://your-server/api`.
 
-Production build: `flutter build web` → static files in `frontend/build/web`.
+Production build: `flutter build web --pwa-strategy=none` → static files in `frontend/build/web` (no service worker, so browsers never keep serving an old version).
 
 ---
 
