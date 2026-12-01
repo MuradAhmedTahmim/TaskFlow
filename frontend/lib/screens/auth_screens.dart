@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_provider.dart';
+import '../widgets/otp_input.dart';
 import '../widgets/password_rules.dart';
 
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -185,6 +188,8 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await context.read<AuthProvider>().login(_login.text.trim(), _password.text);
+    } on EmailNotVerified catch (e) {
+      if (mounted) context.go(_verifyLocation(e.email, e.resendIn));
     } on ApiException catch (e) {
       setState(() => _error = e.statusCode == 401 ? 'Incorrect username/email or password.' : e.message);
     } finally {
@@ -275,13 +280,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _error = null;
     });
     try {
-      await context.read<AuthProvider>().register(
+      final pending = await context.read<AuthProvider>().register(
             username: _username.text.trim(),
             email: _email.text.trim(),
             fullName: _fullName.text.trim(),
             password: _password.text,
             password2: _password2.text,
           );
+      if (mounted) context.go(_verifyLocation(pending.email, pending.resendIn));
     } on ApiException catch (e) {
       setState(() {
         _fieldErrors = e.fieldErrors;
@@ -364,6 +370,167 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+String _verifyLocation(String email, int resendIn) =>
+    Uri(path: '/verify-email', queryParameters: {'email': email, 'resend_in': '$resendIn'}).toString();
+
+/// "mu••••@gmail.com" style masking so the full address is not shown on screen.
+String _maskEmail(String email) {
+  final at = email.indexOf('@');
+  if (at <= 1) return email;
+  final name = email.substring(0, at);
+  final keep = name.length <= 3 ? 1 : 2;
+  return '${name.substring(0, keep)}${'•' * (name.length - keep).clamp(1, 6)}${email.substring(at)}';
+}
+
+// ---------------------------------------------------------------------------
+class VerifyEmailScreen extends StatefulWidget {
+  const VerifyEmailScreen({super.key, required this.email, this.resendIn = 0});
+  final String email;
+  final int resendIn;
+
+  @override
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
+}
+
+class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
+  final _otp = TextEditingController();
+  Timer? _timer;
+  int _cooldown = 0;
+  bool _busy = false;
+  bool _resending = false;
+  String? _error;
+  String? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCooldown(widget.resendIn);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _otp.dispose();
+    super.dispose();
+  }
+
+  void _startCooldown(int seconds) {
+    _timer?.cancel();
+    _cooldown = seconds;
+    if (seconds <= 0) return;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() => _cooldown--);
+      if (_cooldown <= 0) t.cancel();
+    });
+  }
+
+  Future<void> _verify() async {
+    if (_otp.text.length != 6 || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      // On success the router leaves this page for the dashboard.
+      await context.read<AuthProvider>().verifyEmail(widget.email, _otp.text);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.fieldErrors['otp'] ?? e.message);
+      _otp.clear();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resend() async {
+    setState(() {
+      _resending = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      final wait = await context.read<AuthProvider>().resendCode(widget.email);
+      if (!mounted) return;
+      _otp.clear();
+      setState(() {
+        _info = 'A new code is on its way. Check your inbox.';
+        _startCooldown(wait);
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final wait = int.tryParse(e.fieldErrors['resend_in'] ?? '');
+      setState(() {
+        _error = e.message;
+        if (wait != null) _startCooldown(wait);
+      });
+    } finally {
+      if (mounted) setState(() => _resending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (widget.email.isEmpty) {
+      return _AuthLayout(
+        title: 'Verify your email',
+        subtitle: 'Start by creating an account or signing in.',
+        child: FilledButton(onPressed: () => context.go('/login'), child: const Text('Go to sign in')),
+      );
+    }
+    return _AuthLayout(
+      title: 'Check your email',
+      subtitle: 'We sent a 6-digit code to ${_maskEmail(widget.email)}. Enter it below to verify your account.',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (_error != null) _ErrorBanner(_error!),
+        if (_info != null)
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(10)),
+            child: Row(children: [
+              Icon(Icons.mark_email_read_outlined, color: scheme.onPrimaryContainer),
+              const SizedBox(width: 10),
+              Expanded(child: Text(_info!, style: TextStyle(color: scheme.onPrimaryContainer))),
+            ]),
+          ),
+        OtpInput(controller: _otp, enabled: !_busy, hasError: _error != null, onCompleted: (_) => _verify()),
+        const SizedBox(height: 24),
+        ListenableBuilder(
+          listenable: _otp,
+          builder: (context, _) => FilledButton(
+            onPressed: _busy || _otp.text.length != 6 ? null : _verify,
+            child: _busy
+                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('Verify email'),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text("Didn't get a code?", style: TextStyle(color: scheme.onSurfaceVariant)),
+          TextButton(
+            onPressed: _cooldown > 0 || _resending ? null : _resend,
+            child: Text(_cooldown > 0 ? 'Resend in ${_cooldown}s' : (_resending ? 'Sending…' : 'Resend code')),
+          ),
+        ]),
+        Text('The code expires in 10 minutes. Check your spam folder if you cannot find it.',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+        const SizedBox(height: 12),
+        TextButton.icon(
+          onPressed: () => context.go('/login'),
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: const Text('Back to sign in'),
+        ),
+      ]),
     );
   }
 }

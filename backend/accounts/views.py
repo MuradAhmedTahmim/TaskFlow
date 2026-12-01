@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -7,6 +8,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .otp import OTPError, issue_code, seconds_until_resend, verify_code
 from .serializers import (
     ChangePasswordSerializer,
     LoginSerializer,
@@ -30,11 +32,76 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
+        try:
+            # If the email cannot be sent, the account is not created.
+            with transaction.atomic():
+                user = serializer.save()
+                resend_in = issue_code(user, force=True)
+        except OTPError:
+            raise
+        except Exception:
+            return Response(
+                {"detail": "We could not send the verification email. Please try again later."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(
-            {**tokens_for(user), "user": UserProfileSerializer(user).data},
+            {
+                "detail": "Account created. Enter the 6-digit code we emailed you.",
+                "email": user.email,
+                "verification_required": True,
+                "resend_in": resend_in,
+            },
             status=status.HTTP_201_CREATED,
         )
+
+
+def _unverified_user(email):
+    email = (email or "").strip()
+    return User.objects.filter(email__iexact=email, email_verified=False).first() if email else None
+
+
+class VerifyEmailView(APIView):
+    """POST {email, otp}: checks the code and, if right, signs the user in."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        user = _unverified_user(request.data.get("email"))
+        if user is None:
+            return Response({"otp": ["This code is not valid."], "reason": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            verify_code(user, str(request.data.get("otp", "")))
+        except OTPError as e:
+            return Response({"otp": [e.message], "reason": e.code}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({**tokens_for(user), "user": UserProfileSerializer(user).data})
+
+
+class ResendCodeView(APIView):
+    """POST {email}: sends a new code, at most once a minute.
+
+    Answers the same way for unknown or already-verified emails, so it cannot
+    be used to find out which addresses have accounts.
+    """
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        user = _unverified_user(request.data.get("email"))
+        if user is None:
+            return Response({"detail": "If that account needs verifying, a new code is on its way.", "resend_in": 60})
+        try:
+            resend_in = issue_code(user)
+        except OTPError as e:
+            return Response(
+                {"detail": e.message, "reason": e.code, "resend_in": seconds_until_resend(user)},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        except Exception:
+            return Response(
+                {"detail": "We could not send the email. Please try again later."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response({"detail": "A new code has been sent to your email.", "resend_in": resend_in})
 
 
 class LoginView(TokenObtainPairView):
@@ -97,7 +164,7 @@ class UserLookupView(generics.ListAPIView):
         if len(query) < 2:
             return User.objects.none()
         return (
-            User.objects.filter(is_active=True)
+            User.objects.filter(is_active=True, email_verified=True)
             .filter(Q(username__icontains=query) | Q(full_name__icontains=query) | Q(email__icontains=query))
             .order_by("username")[:20]
         )

@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 User = get_user_model()
@@ -109,5 +110,20 @@ class LoginSerializer(TokenObtainPairSerializer):
             if user:
                 attrs[self.username_field] = user.username
         data = super().validate(attrs)
+        if not self.user.email_verified:
+            # Correct password but unverified email: send a fresh code (unless one
+            # was sent moments ago) and tell the app to show the code screen.
+            from .otp import issue_code, seconds_until_resend
+
+            try:
+                issue_code(self.user)
+            except Exception:  # cooldown, or the mail server is down: the user can resend
+                pass
+            raise PermissionDenied({
+                "detail": "Please verify your email address first. We sent a code to your inbox.",
+                "reason": "email_not_verified",
+                "email": self.user.email,
+                "resend_in": seconds_until_resend(self.user),
+            })
         data["user"] = UserProfileSerializer(self.user).data
         return data

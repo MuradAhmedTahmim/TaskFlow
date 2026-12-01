@@ -11,7 +11,7 @@ import 'screens/team_screen.dart';
 import 'services/auth_provider.dart';
 import 'widgets/app_shell.dart';
 
-const _publicRoutes = {'/login', '/register'};
+const _publicRoutes = {'/login', '/register', '/verify-email'};
 
 GoRouter buildRouter(AuthProvider auth) {
   return GoRouter(
@@ -30,6 +30,13 @@ GoRouter buildRouter(AuthProvider auth) {
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/verify-email',
+        builder: (_, state) => VerifyEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+          resendIn: int.tryParse(state.uri.queryParameters['resend_in'] ?? '') ?? 0,
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [

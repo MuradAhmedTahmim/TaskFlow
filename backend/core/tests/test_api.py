@@ -1,6 +1,9 @@
+import re
 from datetime import timedelta
+from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -12,7 +15,8 @@ PASSWORD = "Str0ng-Pass!word"
 
 class BaseAPITest(APITestCase):
     def make_user(self, username):
-        return User.objects.create_user(username=username, email=f"{username}@example.com", password=PASSWORD)
+        return User.objects.create_user(username=username, email=f"{username}@example.com", password=PASSWORD,
+                                        email_verified=True)
 
     def login(self, user):
         self.client.force_authenticate(user=user)
@@ -27,6 +31,94 @@ class BaseAPITest(APITestCase):
         return ProjectMember.objects.create(project=project, user=user, role=role)
 
 
+def last_code():
+    return re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+
+
+class EmailVerificationTests(BaseAPITest):
+    def register(self, name="erin"):
+        res = self.client.post("/api/auth/register/", {
+            "username": name, "email": f"{name}@example.com", "password": PASSWORD, "password2": PASSWORD,
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.data)
+        return f"{name}@example.com"
+
+    def test_code_email_and_login_blocked_until_verified(self):
+        email = self.register()
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual(msg.to, [email])
+        code = last_code()
+        self.assertIn(code, msg.subject)
+        self.assertEqual(len(msg.alternatives), 1)  # HTML version
+        self.assertNotIn(code, str(User.objects.get(email=email).email_otp.code_hash))  # only a hash is stored
+
+        res = self.client.post("/api/auth/login/", {"username": "erin", "password": PASSWORD})
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res.data["reason"], "email_not_verified")
+        self.assertEqual(res.data["email"], email)
+        self.assertEqual(len(mail.outbox), 1)  # inside the resend cooldown: no second email
+
+        res = self.client.post("/api/auth/login/", {"username": "erin", "password": "wrong"})
+        self.assertEqual(res.status_code, 401)  # wrong password never reveals verification state
+
+        res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": code})
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertIn("access", res.data)
+        self.assertTrue(User.objects.get(email=email).email_verified)
+        res = self.client.post("/api/auth/login/", {"username": "erin", "password": PASSWORD})
+        self.assertEqual(res.status_code, 200)
+        # The code cannot be reused.
+        self.assertEqual(self.client.post("/api/auth/verify-email/", {"email": email, "otp": code}).status_code, 400)
+
+    def test_wrong_codes_and_attempt_limit(self):
+        email = self.register()
+        code = last_code()
+        wrong = "000000" if code != "000000" else "111111"
+        for left in [4, 3, 2, 1]:
+            res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": wrong})
+            self.assertEqual(res.status_code, 400)
+            self.assertIn(f"{left} attempt", res.data["otp"][0])
+        res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": wrong})
+        self.assertEqual(res.data["reason"], "too_many_attempts")
+        # Even the right code is refused now; a new one is needed.
+        res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": code})
+        self.assertEqual(res.data["reason"], "too_many_attempts")
+
+    def test_expiry_and_resend_cooldown(self):
+        email = self.register()
+        res = self.client.post("/api/auth/resend-code/", {"email": email})
+        self.assertEqual(res.status_code, 429)
+        self.assertGreater(res.data["resend_in"], 0)
+
+        later = timezone.now() + timedelta(minutes=11)
+        with mock.patch("django.utils.timezone.now", return_value=later):
+            res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": last_code()})
+            self.assertEqual(res.data["reason"], "expired")
+            res = self.client.post("/api/auth/resend-code/", {"email": email})
+            self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(len(mail.outbox), 2)
+        res = self.client.post("/api/auth/verify-email/", {"email": email, "otp": last_code()})
+        self.assertEqual(res.status_code, 200, res.data)
+
+    def test_no_account_enumeration_and_lookup_hides_unverified(self):
+        res = self.client.post("/api/auth/resend-code/", {"email": "nobody@example.com"})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+        self.register("ghost")
+        me = self.make_user("finder")
+        self.login(me)
+        self.assertEqual(self.client.get("/api/users/?search=ghost").data, [])
+
+    def test_failed_email_rolls_back_registration(self):
+        with mock.patch("accounts.otp._send_email", side_effect=OSError("smtp down")):
+            res = self.client.post("/api/auth/register/", {
+                "username": "zed", "email": "zed@example.com", "password": PASSWORD, "password2": PASSWORD,
+            }, format="json")
+        self.assertEqual(res.status_code, 503)
+        self.assertFalse(User.objects.filter(username="zed").exists())
+
+
 class AuthTests(BaseAPITest):
     def test_register_login_me_logout(self):
         self.client.force_authenticate(None)
@@ -35,9 +127,12 @@ class AuthTests(BaseAPITest):
             "password": PASSWORD, "password2": PASSWORD,
         }, format="json")
         self.assertEqual(res.status_code, 201, res.data)
-        self.assertIn("access", res.data)
-        self.assertEqual(res.data["user"]["email"], "alice@example.com")
+        self.assertNotIn("access", res.data)  # no session until the email is verified
+        self.assertEqual(res.data["email"], "alice@example.com")
         self.assertNotEqual(User.objects.get(username="alice").password, PASSWORD)  # hashed
+        res = self.client.post("/api/auth/verify-email/", {"email": "alice@example.com", "otp": last_code()})
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data["user"]["email"], "alice@example.com")
 
         res = self.client.post("/api/auth/login/", {"username": "alice@example.com", "password": PASSWORD})
         self.assertEqual(res.status_code, 200, res.data)

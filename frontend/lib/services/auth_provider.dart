@@ -8,6 +8,22 @@ import 'api_client.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
+/// The account exists but its email has not been verified yet. The server has
+/// (re)sent a code; [resendIn] is how many seconds until another may be sent.
+class EmailNotVerified implements Exception {
+  EmailNotVerified(this.email, this.message, {this.resendIn = 0});
+  final String email;
+  final String message;
+  final int resendIn;
+}
+
+/// Result of a successful registration: the code has been emailed.
+class PendingVerification {
+  PendingVerification(this.email, this.resendIn);
+  final String email;
+  final int resendIn;
+}
+
 /// Holds the logged-in user and exposes login / register / logout.
 class AuthProvider extends ChangeNotifier {
   AuthProvider(this.client) {
@@ -45,11 +61,31 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> login(String usernameOrEmail, String password) async {
-    final data = await client.post('/auth/login/', {'username': usernameOrEmail, 'password': password}, false);
+    try {
+      final data = await client.post('/auth/login/', {'username': usernameOrEmail, 'password': password}, false);
+      await _startSession(data);
+    } on ApiException catch (e) {
+      if (e.statusCode == 403 && e.fieldErrors['reason'] == 'email_not_verified') {
+        throw EmailNotVerified(e.fieldErrors['email'] ?? usernameOrEmail, e.message,
+            resendIn: int.tryParse(e.fieldErrors['resend_in'] ?? '') ?? 0);
+      }
+      rethrow;
+    }
+  }
+
+  /// Checks the 6-digit code; on success the user is signed in.
+  Future<void> verifyEmail(String email, String otp) async {
+    final data = await client.post('/auth/verify-email/', {'email': email, 'otp': otp}, false);
     await _startSession(data);
   }
 
-  Future<void> register({
+  /// Asks for a new code. Returns seconds until the next one may be requested.
+  Future<int> resendCode(String email) async {
+    final data = await client.post('/auth/resend-code/', {'email': email}, false);
+    return (data is Map ? data['resend_in'] as int? : null) ?? 60;
+  }
+
+  Future<PendingVerification> register({
     required String username,
     required String email,
     required String fullName,
@@ -61,7 +97,7 @@ class AuthProvider extends ChangeNotifier {
       {'username': username, 'email': email, 'full_name': fullName, 'password': password, 'password2': password2},
       false,
     );
-    await _startSession(data);
+    return PendingVerification(data['email'] as String? ?? email, data['resend_in'] as int? ?? 60);
   }
 
   Future<void> updateProfile(Map<String, dynamic> fields) async {

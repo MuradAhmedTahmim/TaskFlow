@@ -12,6 +12,7 @@ Web Technology course project (North East University Bangladesh, CSE).
 ## Features
 
 - **User management** — register, login (username *or* email), logout, view/update profile, change password, delete account (password confirmation), password strength rules (8+ characters, an uppercase letter, a number and a special character) with a live checklist, enforced on the backend too, protected pages and API endpoints.
+- **Email verification (OTP)** — after registering, a 6-digit code is emailed; the account can't sign in until it's verified. Codes expire after 10 minutes, allow 5 wrong tries, can be resent once a minute, and are stored only as a keyed hash. Signing in to an unverified account sends a fresh code and opens the code screen.
 - **Projects** — full CRUD; description, status, priority, start date, deadline; progress %, task/overdue counts.
 - **Tasks** — full CRUD; status (To Do / In Progress / Completed), priority, due date, assignee; organized by project.
 - **Dashboard** — total projects/tasks, completed/pending/overdue, assigned to me, status donut chart, 7‑day completion chart, priority breakdown, project progress, upcoming & overdue tasks, recent activity.
@@ -68,6 +69,23 @@ DB_PASSWORD=your-mysql-password
 
 (`DB_ENGINE=sqlite` runs without MySQL for quick testing.)
 
+### Email (verification codes)
+
+With no email account set, codes are **printed in the backend console** instead of being sent, so you can register and test without any setup.
+
+To send real emails through Gmail:
+
+1. Turn on 2-Step Verification for the Gmail account.
+2. Create an App password at Google Account → Security → App passwords.
+3. In `backend/.env` set:
+
+```
+EMAIL_HOST_USER=your-address@gmail.com
+EMAIL_HOST_PASSWORD=the-16-character-app-password
+```
+
+Restart the backend. If the email cannot be sent, registration fails with a clear message and no account is created.
+
 The project pins Django 5.2 LTS, which supports MySQL 8.0+. Django 6.x requires MySQL 8.4.
 
 ### Migrate, seed and run
@@ -106,8 +124,10 @@ Production build: `flutter build web` → static files in `frontend/build/web`.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `auth/register/` | Create account → tokens + user |
-| POST | `auth/login/` | Login (username or email) → tokens + user |
+| POST | `auth/register/` | Create account and email a 6-digit code (no tokens yet) |
+| POST | `auth/verify-email/` | `{email, otp}` → verifies the email, returns tokens + user |
+| POST | `auth/resend-code/` | `{email}` → sends a new code (once a minute) |
+| POST | `auth/login/` | Login (username or email) → tokens + user; 403 `email_not_verified` until verified |
 | POST | `auth/refresh/` | Refresh access token |
 | POST | `auth/logout/` | Blacklist refresh token |
 | GET/PATCH/DELETE | `auth/me/` | View / update profile / delete account (`{"password": ...}`) |

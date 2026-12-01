@@ -56,7 +56,7 @@ class Command(BaseCommand):
         users = []
         for username, email, name, title in DEMO_USERS:
             user = User.objects.create_user(username=username, email=email, password=DEMO_PASSWORD,
-                                            full_name=name, job_title=title)
+                                            full_name=name, job_title=title, email_verified=True)
             users.append(user)
         demo = users[0]
         today = timezone.localdate()
