@@ -29,9 +29,34 @@ class PasswordRule {
 /// Live checklist under a password field: a strength meter plus one row per
 /// rule that turns from a red cross into a green tick as it is satisfied.
 /// Before the user types, rows are shown in a neutral colour.
+///
+/// With a [focusNode], the checklist stays hidden until the password field is
+/// focused, slides open then, and stays open while the field has text.
 class PasswordChecklist extends StatelessWidget {
-  const PasswordChecklist({super.key, required this.controller});
+  const PasswordChecklist({super.key, required this.controller, this.focusNode});
   final TextEditingController controller;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final node = focusNode;
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, ?node]),
+      builder: (context, _) {
+        final visible = node == null || node.hasFocus || controller.text.isNotEmpty;
+        return AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: visible ? 1 : 0,
+            child: visible ? _checklist(context) : const SizedBox(width: double.infinity),
+          ),
+        );
+      },
+    );
+  }
 
   static const _levels = [
     ('Too weak', AppColors.overdue),
@@ -41,8 +66,7 @@ class PasswordChecklist extends StatelessWidget {
     ('Strong', AppColors.completed),
   ];
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _checklist(BuildContext context) {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) {

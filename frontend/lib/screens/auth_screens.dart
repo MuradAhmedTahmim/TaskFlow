@@ -123,8 +123,10 @@ class _ErrorBanner extends StatelessWidget {
 }
 
 class _PasswordField extends StatefulWidget {
-  const _PasswordField({required this.controller, required this.label, this.validator, this.errorText, this.onSubmitted});
+  const _PasswordField(
+      {required this.controller, required this.label, this.validator, this.errorText, this.onSubmitted, this.focusNode});
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String label;
   final String? Function(String?)? validator;
   final String? errorText;
@@ -141,6 +143,7 @@ class _PasswordFieldState extends State<_PasswordField> {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
+      focusNode: widget.focusNode,
       obscureText: _obscure,
       validator: widget.validator,
       onFieldSubmitted: widget.onSubmitted,
@@ -258,6 +261,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _password2 = TextEditingController();
+  final _passwordFocus = FocusNode();
   bool _busy = false;
   String? _error;
   Map<String, String> _fieldErrors = {};
@@ -267,6 +271,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     for (final c in [_fullName, _username, _email, _password, _password2]) {
       c.dispose();
     }
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -337,11 +342,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 16),
             _PasswordField(
               controller: _password,
+              focusNode: _passwordFocus,
               label: 'Password',
               errorText: _fieldErrors['password'],
               validator: PasswordRule.validate,
             ),
-            PasswordChecklist(controller: _password),
+            PasswordChecklist(controller: _password, focusNode: _passwordFocus),
             const SizedBox(height: 16),
             _PasswordField(
               controller: _password2,

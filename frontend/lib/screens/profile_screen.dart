@@ -95,6 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _oldPw = TextEditingController();
   final _newPw = TextEditingController();
   final _newPw2 = TextEditingController();
+  final _newPwFocus = FocusNode();
   bool _saving = false;
   bool _savingPw = false;
   Map<String, String> _errors = {};
@@ -116,6 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     for (final c in [_fullName, _username, _email, _jobTitle, _bio, _oldPw, _newPw, _newPw2]) {
       c.dispose();
     }
+    _newPwFocus.dispose();
     super.dispose();
   }
 
@@ -253,11 +255,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 14),
           TextFormField(
             controller: _newPw,
+            focusNode: _newPwFocus,
             obscureText: true,
             decoration: InputDecoration(labelText: 'New password', errorText: _pwErrors['new_password']),
             validator: PasswordRule.validate,
           ),
-          PasswordChecklist(controller: _newPw),
+          PasswordChecklist(controller: _newPw, focusNode: _newPwFocus),
           const SizedBox(height: 14),
           TextFormField(
             controller: _newPw2,
