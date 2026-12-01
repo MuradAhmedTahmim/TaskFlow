@@ -18,7 +18,8 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="TaskFlow - Smart Task and Project Management System">
+  <meta http-equiv="Cache-Control" content="no-cache">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +30,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>taskflow</title>
+  <title>TaskFlow</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -41,6 +42,22 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Older builds installed a service worker that kept serving stale files.
+    // Remove it (and its caches) once, then reload so the current build loads.
+    (async () => {
+      try {
+        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+        if (!regs.length) return;
+        await Promise.all(regs.map((r) => r.unregister()));
+        if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+        if (!sessionStorage.getItem('tf_sw_cleaned')) {
+          sessionStorage.setItem('tf_sw_cleaned', '1');
+          location.reload();
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
