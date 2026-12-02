@@ -343,7 +343,7 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
         icon: Icons.cloud_off,
-        title: 'Something went wrong',
+        title: 'Something Went Wrong',
         message: message,
         action: OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Retry')),
       );
@@ -372,13 +372,13 @@ class Pager extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
           IconButton(
-            tooltip: 'Previous page',
+            tooltip: 'Previous Page',
             onPressed: page > 1 ? () => onPage(page - 1) : null,
             icon: const Icon(Icons.chevron_left),
           ),
           Text('$page / $totalPages'),
           IconButton(
-            tooltip: 'Next page',
+            tooltip: 'Next Page',
             onPressed: page < totalPages ? () => onPage(page + 1) : null,
             icon: const Icon(Icons.chevron_right),
           ),

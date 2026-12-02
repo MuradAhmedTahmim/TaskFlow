@@ -203,7 +203,7 @@ class _UserTile extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Log out',
+          tooltip: 'Log Out',
           icon: const Icon(Icons.logout),
           onPressed: () => confirmLogout(context),
         ),
@@ -224,7 +224,7 @@ class _UserMenu extends StatelessWidget {
       onSelected: (v) => v == 'profile' ? context.go('/profile') : confirmLogout(context),
       itemBuilder: (_) => const [
         PopupMenuItem(value: 'profile', child: ListTile(leading: Icon(Icons.person_outline), title: Text('Profile'))),
-        PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Log out'))),
+        PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Log Out'))),
       ],
       child: UserAvatar(user: user, radius: 16),
     );
@@ -239,7 +239,7 @@ class ThemeToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return IconButton(
-      tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+      tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
       icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
       onPressed: () => context.read<ThemeController>().toggle(Theme.of(context).brightness),
     );
@@ -296,6 +296,6 @@ class ThemeModeSelector extends StatelessWidget {
 }
 
 Future<void> confirmLogout(BuildContext context) async {
-  final ok = await confirmDialog(context, title: 'Log out?', message: 'You will need to sign in again.', action: 'Log out');
+  final ok = await confirmDialog(context, title: 'Log Out?', message: 'You will need to sign in again.', action: 'Log Out');
   if (ok && context.mounted) await context.read<AuthProvider>().logout();
 }

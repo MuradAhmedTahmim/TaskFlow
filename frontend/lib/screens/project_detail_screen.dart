@@ -74,7 +74,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   Future<void> _delete() async {
     final p = _project!;
     final ok = await confirmDialog(context,
-        title: 'Delete project?',
+        title: 'Delete Project?',
         message: '"${p.name}" and all of its ${p.taskCount} ${p.taskCount == 1 ? 'task' : 'tasks'}, comments and history will be permanently deleted.',
         action: 'Delete',
         destructive: true);
@@ -177,7 +177,7 @@ class _Header extends StatelessWidget {
           style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
           onPressed: () => context.go('/projects'),
           icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text('All projects'),
+          label: const Text('All Projects'),
         ),
         const SizedBox(height: 8),
         Card(
@@ -196,9 +196,9 @@ class _Header extends StatelessWidget {
                     ]),
                   ]),
                 ),
-                if (onEdit != null) IconButton(tooltip: 'Edit project', onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
+                if (onEdit != null) IconButton(tooltip: 'Edit Project', onPressed: onEdit, icon: const Icon(Icons.edit_outlined)),
                 if (onDelete != null)
-                  IconButton(tooltip: 'Delete project', onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+                  IconButton(tooltip: 'Delete Project', onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
               ]),
               if (p.description.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -211,7 +211,7 @@ class _Header extends StatelessWidget {
                 stat(Icons.flag_outlined, 'Deadline', formatDate(p.deadline),
                     color: p.isPastDeadline ? AppColors.overdue : null),
                 if (p.overdueTaskCount > 0)
-                  stat(Icons.warning_amber_rounded, 'Overdue tasks', '${p.overdueTaskCount}', color: AppColors.overdue),
+                  stat(Icons.warning_amber_rounded, 'Overdue Tasks', '${p.overdueTaskCount}', color: AppColors.overdue),
               ]),
               const SizedBox(height: 16),
               Row(children: [
@@ -288,7 +288,7 @@ class _MembersTabState extends State<_MembersTab> {
   Future<void> _remove(Member m, {required bool self}) async {
     final ok = await confirmDialog(
       context,
-      title: self ? 'Leave project?' : 'Remove member?',
+      title: self ? 'Leave Project?' : 'Remove Member?',
       message: self
           ? 'You will lose access to "${widget.project.name}". Your assigned tasks will become unassigned.'
           : '${m.user.displayName} will lose access to this project. Their tasks will become unassigned.',
@@ -328,7 +328,7 @@ class _MembersTabState extends State<_MembersTab> {
       children: [
         Row(children: [
           Expanded(child: Text('Roles control what each member can do.', style: TextStyle(color: muted))),
-          if (canManage) FilledButton.icon(onPressed: _add, icon: const Icon(Icons.person_add_alt), label: const Text('Add member')),
+          if (canManage) FilledButton.icon(onPressed: _add, icon: const Icon(Icons.person_add_alt), label: const Text('Add Member')),
         ]),
         const SizedBox(height: 12),
         Card(
@@ -343,7 +343,7 @@ class _MembersTabState extends State<_MembersTab> {
                 trailing: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
                   if (canEdit(m))
                     PopupMenuButton<String>(
-                      tooltip: 'Change role',
+                      tooltip: 'Change Role',
                       onSelected: (r) => _changeRole(m, r),
                       itemBuilder: (_) => [
                         for (final r in Roles.assignable)
@@ -364,7 +364,7 @@ class _MembersTabState extends State<_MembersTab> {
                     RolePill(m.role),
                   if (m.role != Roles.owner && (canEdit(m) || m.user.id == me))
                     IconButton(
-                      tooltip: m.user.id == me ? 'Leave project' : 'Remove',
+                      tooltip: m.user.id == me ? 'Leave Project' : 'Remove',
                       icon: Icon(m.user.id == me ? Icons.logout : Icons.person_remove_outlined),
                       onPressed: () => _remove(m, self: m.user.id == me),
                     ),
@@ -449,7 +449,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return AlertDialog(
-      title: const Text('Add member'),
+      title: const Text('Add Member'),
       content: SizedBox(
         width: 440,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -458,7 +458,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
               autofocus: true,
               onChanged: _search,
               decoration: InputDecoration(
-                labelText: 'Search by name, username or email',
+                labelText: 'Search by Name, Username or Email',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searching
                     ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)))
@@ -562,7 +562,7 @@ class _ActivityTabState extends State<_ActivityTab> {
   Widget build(BuildContext context) {
     if (_error != null && _items.isEmpty) return ErrorState(message: _error!, onRetry: _more);
     if (_items.isEmpty && _loading) return const Center(child: CircularProgressIndicator());
-    if (_items.isEmpty) return const EmptyState(icon: Icons.history, title: 'No activity yet');
+    if (_items.isEmpty) return const EmptyState(icon: Icons.history, title: 'No Activity Yet');
     return ListView(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       children: [
@@ -576,7 +576,7 @@ class _ActivityTabState extends State<_ActivityTab> {
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Center(
-              child: OutlinedButton(onPressed: _loading ? null : _more, child: Text(_loading ? 'Loading…' : 'Load more')),
+              child: OutlinedButton(onPressed: _loading ? null : _more, child: Text(_loading ? 'Loading…' : 'Load More')),
             ),
           ),
       ],

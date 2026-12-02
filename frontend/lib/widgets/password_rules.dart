@@ -59,7 +59,7 @@ class PasswordChecklist extends StatelessWidget {
   }
 
   static const _levels = [
-    ('Too weak', AppColors.overdue),
+    ('Too Weak', AppColors.overdue),
     ('Weak', AppColors.overdue),
     ('Fair', AppColors.warning),
     ('Good', AppColors.inProgress),

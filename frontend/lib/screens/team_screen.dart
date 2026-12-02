@@ -61,7 +61,7 @@ class _TeamScreenState extends State<TeamScreen> {
         PageHeader(
           title: 'Team',
           subtitle: team == null ? 'People you work with' : '$others teammate${others == 1 ? '' : 's'} across your projects',
-          actions: [SearchField(hint: 'Search people…', onChanged: (v) => setState(() => _search = v))],
+          actions: [SearchField(hint: 'Search People…', onChanged: (v) => setState(() => _search = v))],
         ),
         const SizedBox(height: 20),
         Expanded(child: _body()),
@@ -75,18 +75,18 @@ class _TeamScreenState extends State<TeamScreen> {
     if (_team!.length <= 1) {
       return EmptyState(
         icon: Icons.groups_outlined,
-        title: 'No teammates yet',
+        title: 'No Teammates Yet',
         message: 'Add members to a project to start collaborating.',
         action: FilledButton.icon(
           onPressed: () => context.go('/projects'),
           icon: const Icon(Icons.folder_outlined),
-          label: const Text('Go to projects'),
+          label: const Text('Go to Projects'),
         ),
       );
     }
     final people = _visible;
     if (people.isEmpty) {
-      return const EmptyState(icon: Icons.person_search_outlined, title: 'No matching people');
+      return const EmptyState(icon: Icons.person_search_outlined, title: 'No Matching People');
     }
     // Cards keep their natural height, so long project lists never get cut off.
     return RefreshIndicator(
@@ -139,7 +139,7 @@ class _TeammateCard extends StatelessWidget {
           const SizedBox(height: 14),
           Wrap(spacing: 8, runSpacing: 6, children: [
             _Stat(label: 'Open', value: mate.openTasks, color: AppColors.todo),
-            _Stat(label: 'In progress', value: mate.inProgressTasks, color: AppColors.inProgress),
+            _Stat(label: 'In Progress', value: mate.inProgressTasks, color: AppColors.inProgress),
             _Stat(label: 'Overdue', value: mate.overdueTasks, color: AppColors.overdue),
             _Stat(label: 'Done', value: mate.completedTasks, color: AppColors.completed),
           ]),
@@ -150,7 +150,7 @@ class _TeammateCard extends StatelessWidget {
             Text('$progress% done', style: TextStyle(fontSize: 12, color: muted)),
           ]),
           const SizedBox(height: 12),
-          Text('Shared projects', style: TextStyle(fontSize: 12, color: muted)),
+          Text('Shared Projects', style: TextStyle(fontSize: 12, color: muted)),
           const SizedBox(height: 4),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final p in mate.projects)
@@ -170,7 +170,7 @@ class _TeammateCard extends StatelessWidget {
                 if (!mate.isMe) 'assignee_name': u.displayName,
               }).toString()),
               icon: const Icon(Icons.checklist, size: 18),
-              label: Text(mate.isMe ? 'My tasks' : 'View tasks'),
+              label: Text(mate.isMe ? 'My Tasks' : 'View Tasks'),
             ),
           ),
         ]),

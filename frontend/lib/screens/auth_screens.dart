@@ -158,7 +158,7 @@ class _PasswordFieldState extends State<_PasswordField> {
         errorText: widget.errorText,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
-          tooltip: _obscure ? 'Show password' : 'Hide password',
+          tooltip: _obscure ? 'Show Password' : 'Hide Password',
           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
@@ -209,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return _AuthLayout(
-      title: 'Welcome back',
+      title: 'Welcome Back',
       subtitle: 'Sign in to continue to your workspace.',
       child: Form(
         key: _form,
@@ -221,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextFormField(
                 controller: _login,
                 autofillHints: const [AutofillHints.username, AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Username or email', prefixIcon: Icon(Icons.person_outline)),
+                decoration: const InputDecoration(labelText: 'Username or Email', prefixIcon: Icon(Icons.person_outline)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your username or email' : null,
                 textInputAction: TextInputAction.next,
               ),
@@ -237,12 +237,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _busy ? null : _submit,
                 child: _busy
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Sign in'),
+                    : const Text('Sign In'),
               ),
               const SizedBox(height: 16),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Text("Don't have an account?"),
-                TextButton(onPressed: () => context.go('/register'), child: const Text('Create one')),
+                TextButton(onPressed: () => context.go('/register'), child: const Text('Create One')),
               ]),
             ],
           ),
@@ -312,7 +312,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return _AuthLayout(
-      title: 'Create your account',
+      title: 'Create Your Account',
       subtitle: 'Start organizing your projects in minutes.',
       child: Form(
         key: _form,
@@ -323,7 +323,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _fullName,
               decoration: InputDecoration(
-                  labelText: 'Full name', prefixIcon: const Icon(Icons.badge_outlined), errorText: _fieldErrors['full_name']),
+                  labelText: 'Full Name', prefixIcon: const Icon(Icons.badge_outlined), errorText: _fieldErrors['full_name']),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
             ),
             const SizedBox(height: 16),
@@ -357,7 +357,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 16),
             _PasswordField(
               controller: _password2,
-              label: 'Confirm password',
+              label: 'Confirm Password',
               errorText: _fieldErrors['password2'],
               validator: (v) => v != _password.text ? 'Passwords do not match' : null,
               onSubmitted: (_) => _passwordReady ? _submit() : null,
@@ -371,13 +371,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onPressed: _busy || !_passwordReady ? null : _submit,
                 child: _busy
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Create account'),
+                    : const Text('Create Account'),
               ),
             ),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Text('Already have an account?'),
-              TextButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+              TextButton(onPressed: () => context.go('/login'), child: const Text('Sign In')),
             ]),
           ],
         ),
@@ -494,13 +494,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     final scheme = Theme.of(context).colorScheme;
     if (widget.email.isEmpty) {
       return _AuthLayout(
-        title: 'Verify your email',
+        title: 'Verify Your Email',
         subtitle: 'Start by creating an account or signing in.',
-        child: FilledButton(onPressed: () => context.go('/login'), child: const Text('Go to sign in')),
+        child: FilledButton(onPressed: () => context.go('/login'), child: const Text('Go to Sign In')),
       );
     }
     return _AuthLayout(
-      title: 'Check your email',
+      title: 'Check Your Email',
       subtitle: 'We sent a 6-digit code to ${_maskEmail(widget.email)}. Enter it below to verify your account.',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_error != null) _ErrorBanner(_error!),
@@ -523,7 +523,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             onPressed: _busy || _otp.text.length != 6 ? null : _verify,
             child: _busy
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Verify email'),
+                : const Text('Verify Email'),
           ),
         ),
         const SizedBox(height: 18),
@@ -531,7 +531,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           Text("Didn't get a code?", style: TextStyle(color: scheme.onSurfaceVariant)),
           TextButton(
             onPressed: _cooldown > 0 || _resending ? null : _resend,
-            child: Text(_cooldown > 0 ? 'Resend in ${_cooldown}s' : (_resending ? 'Sending…' : 'Resend code')),
+            child: Text(_cooldown > 0 ? 'Resend in ${_cooldown}s' : (_resending ? 'Sending…' : 'Resend Code')),
           ),
         ]),
         Text('The code expires in 10 minutes. Check your spam folder if you cannot find it.',
@@ -540,7 +540,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         TextButton.icon(
           onPressed: () => context.go('/login'),
           icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text('Back to sign in'),
+          label: const Text('Back to Sign In'),
         ),
       ]),
     );

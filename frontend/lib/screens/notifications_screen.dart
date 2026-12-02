@@ -120,7 +120,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             OutlinedButton.icon(
               onPressed: unread == 0 ? null : _markAllRead,
               icon: const Icon(Icons.done_all),
-              label: const Text('Mark all as read'),
+              label: const Text('Mark All as Read'),
             ),
           ],
         ),
@@ -157,7 +157,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ? const SizedBox.shrink()
           : EmptyState(
               icon: Icons.notifications_none,
-              title: _unreadOnly ? 'No unread notifications' : 'No notifications yet',
+              title: _unreadOnly ? 'No Unread Notifications' : 'No Notifications Yet',
               message: 'You will be notified when teammates assign you tasks, mention you or comment on your work.',
             );
     }
@@ -174,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               return Padding(
                 padding: const EdgeInsets.all(12),
                 child: Center(
-                  child: TextButton(onPressed: _loading ? null : _loadMore, child: const Text('Load more')),
+                  child: TextButton(onPressed: _loading ? null : _loadMore, child: const Text('Load More')),
                 ),
               );
             }

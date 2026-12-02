@@ -95,7 +95,7 @@ class _TaskDetailState extends State<_TaskDetail> {
 
   Future<void> _delete() async {
     final ok = await confirmDialog(context,
-        title: 'Delete task?', message: '"${_task!.title}" and its comments will be permanently deleted.',
+        title: 'Delete Task?', message: '"${_task!.title}" and its comments will be permanently deleted.',
         action: 'Delete', destructive: true);
     if (!ok || !mounted) return;
     try {
@@ -185,7 +185,7 @@ class _TaskDetailState extends State<_TaskDetail> {
                       const SizedBox(height: 16),
                       Wrap(spacing: 24, runSpacing: 12, children: [
                         _Meta(label: 'Priority', child: PriorityPill(t.priority)),
-                        _Meta(label: 'Due date', child: DueDateText(due: t.dueDate, overdue: t.isOverdue, completed: t.isCompleted)),
+                        _Meta(label: 'Due Date', child: DueDateText(due: t.dueDate, overdue: t.isOverdue, completed: t.isCompleted)),
                         _Meta(
                           label: 'Assignee',
                           child: t.assignee == null
@@ -196,7 +196,7 @@ class _TaskDetailState extends State<_TaskDetail> {
                                   Text(t.assignee!.displayName),
                                 ]),
                         ),
-                        _Meta(label: 'Created by', child: Text(t.createdBy?.displayName ?? '—')),
+                        _Meta(label: 'Created By', child: Text(t.createdBy?.displayName ?? '—')),
                         _Meta(label: 'Created', child: Text(formatDate(t.createdAt))),
                         if (t.completedAt != null) _Meta(label: 'Completed', child: Text(formatDate(t.completedAt))),
                       ]),
@@ -364,7 +364,7 @@ class _CommentsState extends State<_Comments> {
     final body = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Edit comment'),
+        title: const Text('Edit Comment'),
         content: SizedBox(
           width: 420,
           child: TextField(controller: controller, maxLines: 5, minLines: 2, autofocus: true),
@@ -386,7 +386,7 @@ class _CommentsState extends State<_Comments> {
   }
 
   Future<void> _delete(Comment c) async {
-    final ok = await confirmDialog(context, title: 'Delete comment?', message: 'This cannot be undone.', action: 'Delete', destructive: true);
+    final ok = await confirmDialog(context, title: 'Delete Comment?', message: 'This cannot be undone.', action: 'Delete', destructive: true);
     if (!ok || !mounted) return;
     try {
       await context.read<TaskFlowApi>().deleteComment(c.id);
@@ -408,7 +408,7 @@ class _CommentsState extends State<_Comments> {
     return Column(children: [
       Expanded(
         child: _comments!.isEmpty
-            ? const EmptyState(icon: Icons.chat_bubble_outline, title: 'No comments yet', message: 'Start the discussion below.')
+            ? const EmptyState(icon: Icons.chat_bubble_outline, title: 'No Comments Yet', message: 'Start the discussion below.')
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
                 itemCount: _comments!.length,
@@ -462,7 +462,7 @@ class _CommentsState extends State<_Comments> {
                 counterText: '',
                 suffixIcon: Builder(
                   builder: (anchor) => IconButton(
-                    tooltip: 'Mention a teammate',
+                    tooltip: 'Mention a Teammate',
                     icon: const Icon(Icons.alternate_email),
                     onPressed: () => _mention(anchor),
                   ),
@@ -510,7 +510,7 @@ class _TaskActivity extends StatelessWidget {
       builder: (context, snap) {
         if (snap.hasError) return Center(child: Text(snap.error.toString()));
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-        if (snap.data!.isEmpty) return const EmptyState(icon: Icons.history, title: 'No activity yet');
+        if (snap.data!.isEmpty) return const EmptyState(icon: Icons.history, title: 'No Activity Yet');
         return ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           children: [for (final a in snap.data!) ActivityTile(activity: a, showProject: false)],

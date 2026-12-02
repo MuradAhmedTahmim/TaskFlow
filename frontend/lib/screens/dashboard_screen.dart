@@ -65,9 +65,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   String _greeting() {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return 'Good Morning';
+    if (h < 17) return 'Good Afternoon';
+    return 'Good Evening';
   }
 
   @override
@@ -89,16 +89,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final stats = [
       _Stat('Projects', projects['total'], Icons.folder_outlined, AppColors.brand, () => context.go('/projects')),
-      _Stat('Total tasks', tasks['total'], Icons.list_alt, const Color(0xFF0891B2), () => context.go('/tasks')),
+      _Stat('Total Tasks', tasks['total'], Icons.list_alt, const Color(0xFF0891B2), () => context.go('/tasks')),
       _Stat('Completed', tasks['completed'], Icons.check_circle_outline, AppColors.completed, () => context.go('/tasks')),
       _Stat('Pending', tasks['pending'], Icons.pending_actions, AppColors.inProgress, () => context.go('/tasks')),
       _Stat('Overdue', tasks['overdue'], Icons.warning_amber_rounded, AppColors.overdue, () => context.go('/tasks?overdue=true')),
-      _Stat('Assigned to me', tasks['assigned_to_me'], Icons.person_pin_outlined, const Color(0xFF7C3AED),
+      _Stat('Assigned to Me', tasks['assigned_to_me'], Icons.person_pin_outlined, const Color(0xFF7C3AED),
           () => context.go('/tasks?assignee=me')),
     ];
 
     final statusChart = SectionCard(
-      title: 'Tasks by status',
+      title: 'Tasks by Status',
       child: _StatusPie(
         todo: tasks['todo'],
         inProgress: tasks['in_progress'],
@@ -106,16 +106,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         rate: tasks['completion_rate'],
       ),
     );
-    final trendChart = SectionCard(title: 'Completed in the last 7 days', child: _TrendBars(trend: trend));
+    final trendChart = SectionCard(title: 'Completed in the Last 7 Days', child: _TrendBars(trend: trend));
     final priorityCard = SectionCard(
-      title: 'Open tasks by priority',
+      title: 'Open Tasks by Priority',
       child: _PriorityBars(counts: (tasks['by_priority_open'] as Map).cast<String, dynamic>()),
     );
     final progressCard = SectionCard(
-      title: 'Project progress',
-      trailing: TextButton(onPressed: () => context.go('/projects'), child: const Text('View all')),
+      title: 'Project Progress',
+      trailing: TextButton(onPressed: () => context.go('/projects'), child: const Text('View All')),
       child: progress.isEmpty
-          ? const EmptyState(icon: Icons.folder_open, title: 'No active projects')
+          ? const EmptyState(icon: Icons.folder_open, title: 'No Active Projects')
           : Column(children: [
               for (final p in progress)
                 InkWell(
@@ -153,12 +153,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               : Column(children: [for (final t in list) TaskRow(task: t, dense: true, onTap: () => _openTask(t))]),
         );
 
-    final upcomingCard = taskSection('Due in the next 7 days', upcoming, 'Nothing due this week', Icons.event_available);
+    final upcomingCard = taskSection('Due in the next 7 days', upcoming, 'Nothing Due This Week', Icons.event_available);
     final overdueCard = taskSection('Overdue', overdue, 'No overdue tasks — great job!', Icons.celebration_outlined);
     final activityCard = SectionCard(
-      title: 'Recent activity',
+      title: 'Recent Activity',
       child: activity.isEmpty
-          ? const EmptyState(icon: Icons.history, title: 'No activity yet')
+          ? const EmptyState(icon: Icons.history, title: 'No Activity Yet')
           : Column(children: [for (final a in activity) ActivityTile(activity: a)]),
     );
 
@@ -193,8 +193,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   subtitle: DateFormat('EEEE, d MMMM yyyy').format(DateTime.now()),
                   actions: [
                     IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh)),
-                    OutlinedButton.icon(onPressed: _newProject, icon: const Icon(Icons.create_new_folder_outlined), label: const Text('New project')),
-                    FilledButton.icon(onPressed: _newTask, icon: const Icon(Icons.add), label: const Text('New task')),
+                    OutlinedButton.icon(onPressed: _newProject, icon: const Icon(Icons.create_new_folder_outlined), label: const Text('New Project')),
+                    FilledButton.icon(onPressed: _newTask, icon: const Icon(Icons.add), label: const Text('New Task')),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -287,7 +287,7 @@ class _StatusPie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = todo + inProgress + completed;
-    if (total == 0) return const SizedBox(height: 180, child: EmptyState(icon: Icons.pie_chart_outline, title: 'No tasks yet'));
+    if (total == 0) return const SizedBox(height: 180, child: EmptyState(icon: Icons.pie_chart_outline, title: 'No Tasks Yet'));
     final sections = [
       (todo, AppColors.todo),
       (inProgress, AppColors.inProgress),

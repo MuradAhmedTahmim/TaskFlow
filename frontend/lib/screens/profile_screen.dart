@@ -54,7 +54,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return AlertDialog(
-      title: const Text('Delete your account?'),
+      title: const Text('Delete Your Account?'),
       content: SizedBox(
         width: 420,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -66,7 +66,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             autofocus: true,
             enabled: !_busy,
             onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(labelText: 'Current password', errorText: _error),
+            decoration: InputDecoration(labelText: 'Current Password', errorText: _error),
           ),
         ]),
       ),
@@ -75,7 +75,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         FilledButton(
           onPressed: _busy ? null : _submit,
           style: FilledButton.styleFrom(backgroundColor: error, foregroundColor: Theme.of(context).colorScheme.onError),
-          child: Text(_busy ? 'Deleting…' : 'Delete account'),
+          child: Text(_busy ? 'Deleting…' : 'Delete Account'),
         ),
       ],
     );
@@ -193,19 +193,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           Text('Member since ${formatDate(user.dateJoined)}', style: TextStyle(color: muted, fontSize: 12.5)),
           const SizedBox(height: 16),
-          OutlinedButton.icon(onPressed: () => confirmLogout(context), icon: const Icon(Icons.logout), label: const Text('Log out')),
+          OutlinedButton.icon(onPressed: () => confirmLogout(context), icon: const Icon(Icons.logout), label: const Text('Log Out')),
         ]),
       ),
     );
 
     final profileForm = SectionCard(
-      title: 'Profile information',
+      title: 'Profile Information',
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextFormField(
             controller: _fullName,
-            decoration: InputDecoration(labelText: 'Full name', errorText: _errors['full_name']),
+            decoration: InputDecoration(labelText: 'Full Name', errorText: _errors['full_name']),
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -223,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextFormField(
             controller: _jobTitle,
             maxLength: 100,
-            decoration: InputDecoration(labelText: 'Job title', errorText: _errors['job_title']),
+            decoration: InputDecoration(labelText: 'Job Title', errorText: _errors['job_title']),
           ),
           const SizedBox(height: 6),
           TextFormField(
@@ -236,21 +236,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save changes')),
+            child: FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save Changes')),
           ),
         ]),
       ),
     );
 
     final passwordForm = SectionCard(
-      title: 'Change password',
+      title: 'Change Password',
       child: Form(
         key: _pwForm,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextFormField(
             controller: _oldPw,
             obscureText: true,
-            decoration: InputDecoration(labelText: 'Current password', errorText: _pwErrors['old_password']),
+            decoration: InputDecoration(labelText: 'Current Password', errorText: _pwErrors['old_password']),
             validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
           ),
           const SizedBox(height: 14),
@@ -258,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: _newPw,
             focusNode: _newPwFocus,
             obscureText: true,
-            decoration: InputDecoration(labelText: 'New password', errorText: _pwErrors['new_password']),
+            decoration: InputDecoration(labelText: 'New Password', errorText: _pwErrors['new_password']),
             validator: PasswordRule.validate,
           ),
           PasswordChecklist(controller: _newPw, focusNode: _newPwFocus),
@@ -266,7 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextFormField(
             controller: _newPw2,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Confirm new password'),
+            decoration: const InputDecoration(labelText: 'Confirm New Password'),
             validator: (v) => v != _newPw.text ? 'Passwords do not match' : null,
           ),
           PasswordMatchHint(password: _newPw, confirm: _newPw2),
@@ -279,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final ready = _oldPw.text.isNotEmpty && PasswordRule.allMet(_newPw.text) && _newPw.text == _newPw2.text;
                 return FilledButton.tonal(
                   onPressed: _savingPw || !ready ? null : _changePassword,
-                  child: Text(_savingPw ? 'Updating…' : 'Update password'),
+                  child: Text(_savingPw ? 'Updating…' : 'Update Password'),
                 );
               },
             ),
@@ -312,7 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final error = Theme.of(context).colorScheme.error;
     final dangerZone = SectionCard(
-      title: 'Delete account',
+      title: 'Delete Account',
       child: Wrap(
         spacing: 16,
         runSpacing: 12,
@@ -331,7 +331,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: _deleteAccount,
             style: OutlinedButton.styleFrom(foregroundColor: error, side: BorderSide(color: error)),
             icon: const Icon(Icons.delete_forever_outlined),
-            label: const Text('Delete account'),
+            label: const Text('Delete Account'),
           ),
         ],
       ),

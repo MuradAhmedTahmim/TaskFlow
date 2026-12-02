@@ -37,7 +37,7 @@ class DateField extends StatelessWidget {
               ? null
               : IconButton(tooltip: 'Clear', icon: const Icon(Icons.close, size: 18), onPressed: () => onChanged(null)),
         ),
-        child: Text(value == null ? 'Not set' : formatDate(value)),
+        child: Text(value == null ? 'Not Set' : formatDate(value)),
       ),
     );
   }
@@ -174,7 +174,7 @@ class _ProjectFormDialogState extends State<_ProjectFormDialog> {
   Widget build(BuildContext context) {
     return _dialogFrame(
       context,
-      title: _editing ? 'Edit project' : 'New project',
+      title: _editing ? 'Edit Project' : 'New Project',
       body: Form(
         key: _form,
         child: Column(children: [
@@ -182,7 +182,7 @@ class _ProjectFormDialogState extends State<_ProjectFormDialog> {
             controller: _name,
             autofocus: !_editing,
             maxLength: 150,
-            decoration: InputDecoration(labelText: 'Project name *', errorText: _errors['name']),
+            decoration: InputDecoration(labelText: 'Project Name *', errorText: _errors['name']),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null,
           ),
           const SizedBox(height: 8),
@@ -201,7 +201,7 @@ class _ProjectFormDialogState extends State<_ProjectFormDialog> {
           const SizedBox(height: 16),
           _twoColumns(
             context,
-            DateField(label: 'Start date', value: _start, onChanged: (d) => setState(() => _start = d), errorText: _errors['start_date']),
+            DateField(label: 'Start Date', value: _start, onChanged: (d) => setState(() => _start = d), errorText: _errors['start_date']),
             DateField(label: 'Deadline', value: _deadline, onChanged: (d) => setState(() => _deadline = d), errorText: _errors['deadline']),
           ),
         ]),
@@ -209,7 +209,7 @@ class _ProjectFormDialogState extends State<_ProjectFormDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         const SizedBox(width: 8),
-        _saveButton(_busy, _save, _editing ? 'Save changes' : 'Create project'),
+        _saveButton(_busy, _save, _editing ? 'Save Changes' : 'Create Project'),
       ],
     );
   }
@@ -287,7 +287,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     setState(() => _errors = {});
     if (!_form.currentState!.validate()) return;
     if (_projectId == null) {
-      setState(() => _errors = {'project': 'Choose a project'});
+      setState(() => _errors = {'project': 'Choose a Project'});
       return;
     }
     setState(() => _busy = true);
@@ -317,13 +317,13 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     final noProjects = !_loading && _projects.isEmpty;
     return _dialogFrame(
       context,
-      title: _editing ? 'Edit task' : 'New task',
+      title: _editing ? 'Edit Task' : 'New Task',
       body: _loading
           ? const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
           : noProjects
               ? const EmptyState(
                   icon: Icons.folder_off_outlined,
-                  title: 'No project to add tasks to',
+                  title: 'No Project to Add Tasks To',
                   message: 'Create a project first, or ask a project admin to give you the Member role.',
                 )
               : Form(
@@ -365,7 +365,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
                     const SizedBox(height: 16),
                     _twoColumns(
                       context,
-                      DateField(label: 'Due date', value: _due, onChanged: (d) => setState(() => _due = d), errorText: _errors['due_date']),
+                      DateField(label: 'Due Date', value: _due, onChanged: (d) => setState(() => _due = d), errorText: _errors['due_date']),
                       _dropdown<int?>(
                         label: 'Assignee',
                         value: _assigneeId,
@@ -379,7 +379,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         const SizedBox(width: 8),
-        if (!noProjects) _saveButton(_busy || _loading, _save, _editing ? 'Save changes' : 'Create task'),
+        if (!noProjects) _saveButton(_busy || _loading, _save, _editing ? 'Save Changes' : 'Create Task'),
       ],
     );
   }

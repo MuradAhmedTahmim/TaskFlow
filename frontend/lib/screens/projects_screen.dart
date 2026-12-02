@@ -11,10 +11,10 @@ import '../widgets/common.dart';
 import '../widgets/form_dialogs.dart';
 
 const _orderings = {
-  '-created_at': 'Newest first',
-  'deadline': 'Deadline (soonest)',
+  '-created_at': 'Newest First',
+  'deadline': 'Deadline (Soonest)',
   'name': 'Name (A–Z)',
-  '-updated_at': 'Recently updated',
+  '-updated_at': 'Recently Updated',
 };
 
 class ProjectsScreen extends StatefulWidget {
@@ -86,26 +86,26 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           PageHeader(
             title: 'Projects',
             subtitle: _data == null ? null : '${_data!.count} project${_data!.count == 1 ? '' : 's'}',
-            actions: [FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New project'))],
+            actions: [FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New Project'))],
           ),
           const SizedBox(height: 20),
           Wrap(spacing: 10, runSpacing: 10, children: [
-            SearchField(hint: 'Search projects…', onChanged: (v) => _apply(() => _search = v)),
+            SearchField(hint: 'Search Projects…', onChanged: (v) => _apply(() => _search = v)),
             FilterDropdown<String>(
               label: 'Status',
               value: _status,
-              items: {'': 'All statuses', ...ProjectStatus.labels},
+              items: {'': 'All Statuses', ...ProjectStatus.labels},
               onChanged: (v) => _apply(() => _status = v ?? ''),
             ),
             FilterDropdown<String>(
               label: 'Priority',
               value: _priority,
               width: 150,
-              items: {'': 'All priorities', ...Priority.labels},
+              items: {'': 'All Priorities', ...Priority.labels},
               onChanged: (v) => _apply(() => _priority = v ?? ''),
             ),
             FilterDropdown<String>(
-              label: 'Sort by',
+              label: 'Sort By',
               value: _ordering,
               width: 190,
               items: _orderings,
@@ -138,12 +138,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (_data!.results.isEmpty) {
       final filtered = _search.isNotEmpty || _status.isNotEmpty || _priority.isNotEmpty;
       return filtered
-          ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'No matching projects', message: 'Try changing the filters.')
+          ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'No Matching Projects', message: 'Try changing the filters.')
           : EmptyState(
               icon: Icons.folder_open,
-              title: 'No projects yet',
+              title: 'No Projects Yet',
               message: 'Create a project to start organizing your tasks.',
-              action: FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New project')),
+              action: FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New Project')),
             );
     }
     return LayoutBuilder(builder: (context, c) {
@@ -218,7 +218,7 @@ class ProjectCard extends StatelessWidget {
                 const Spacer(),
                 Icon(Icons.flag_outlined, size: 16, color: p.isPastDeadline ? AppColors.overdue : muted),
                 const SizedBox(width: 4),
-                Text(formatDate(p.deadline, empty: 'No deadline'),
+                Text(formatDate(p.deadline, empty: 'No Deadline'),
                     style: TextStyle(color: p.isPastDeadline ? AppColors.overdue : muted, fontSize: 12.5)),
               ]),
             ],

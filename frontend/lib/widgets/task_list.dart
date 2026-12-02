@@ -11,13 +11,13 @@ import 'form_dialogs.dart';
 import 'task_detail_dialog.dart';
 
 const taskOrderings = {
-  '-created_at': 'Newest first',
-  'due_date': 'Deadline (soonest)',
-  '-due_date': 'Deadline (latest)',
-  '-priority': 'Priority (highest)',
-  'priority': 'Priority (lowest)',
+  '-created_at': 'Newest First',
+  'due_date': 'Deadline (Soonest)',
+  '-due_date': 'Deadline (Latest)',
+  '-priority': 'Priority (Highest)',
+  'priority': 'Priority (Lowest)',
   'title': 'Title (A–Z)',
-  '-updated_at': 'Recently updated',
+  '-updated_at': 'Recently Updated',
 };
 
 /// Searchable, filterable, paginated list of tasks. When [projectId] is set,
@@ -168,31 +168,31 @@ class TaskListViewState extends State<TaskListView> {
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        SearchField(hint: 'Search tasks…', onChanged: (v) => _apply(() => _search = v)),
+        SearchField(hint: 'Search Tasks…', onChanged: (v) => _apply(() => _search = v)),
         if (widget.projectId == null)
           FilterDropdown<int?>(
             label: 'Project',
             value: _project,
             width: 200,
-            items: {null: 'All projects', for (final p in _projects) p.id: p.name},
+            items: {null: 'All Projects', for (final p in _projects) p.id: p.name},
             onChanged: (v) => _apply(() => _project = v),
           ),
         FilterDropdown<String>(
           label: 'Status',
           value: _status,
           width: 150,
-          items: {'': 'All statuses', ...TaskStatus.labels},
+          items: {'': 'All Statuses', ...TaskStatus.labels},
           onChanged: (v) => _apply(() => _status = v ?? ''),
         ),
         FilterDropdown<String>(
           label: 'Priority',
           value: _priority,
           width: 140,
-          items: {'': 'All priorities', ...Priority.labels},
+          items: {'': 'All Priorities', ...Priority.labels},
           onChanged: (v) => _apply(() => _priority = v ?? ''),
         ),
         FilterDropdown<String>(
-          label: 'Sort by',
+          label: 'Sort By',
           value: _ordering,
           width: 190,
           items: taskOrderings,
@@ -205,7 +205,7 @@ class TaskListViewState extends State<TaskListView> {
             onDeleted: () => _apply(() => _assignee = null),
           ),
         FilterChip(
-          label: const Text('Assigned to me'),
+          label: const Text('Assigned to Me'),
           selected: _assignee == 'me',
           onSelected: (v) => _apply(() => _assignee = v ? 'me' : null),
         ),
@@ -215,7 +215,7 @@ class TaskListViewState extends State<TaskListView> {
           onSelected: (v) => _apply(() => _overdue = v),
         ),
         if (widget.canCreate)
-          FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New task')),
+          FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New Task')),
       ],
     );
   }
@@ -225,13 +225,13 @@ class TaskListViewState extends State<TaskListView> {
     if (_data == null) return const Center(child: CircularProgressIndicator());
     if (_data!.results.isEmpty) {
       return _hasFilters
-          ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'No matching tasks', message: 'Try changing the filters.')
+          ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'No Matching Tasks', message: 'Try changing the filters.')
           : EmptyState(
               icon: Icons.task_alt,
-              title: 'No tasks yet',
+              title: 'No Tasks Yet',
               message: widget.canCreate ? 'Create your first task to get started.' : null,
               action: widget.canCreate
-                  ? FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New task'))
+                  ? FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New Task'))
                   : null,
             );
     }
@@ -270,7 +270,7 @@ class TaskRow extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 760 && !dense;
 
     final checkbox = Tooltip(
-      message: t.isCompleted ? 'Mark as to do' : 'Mark as completed',
+      message: t.isCompleted ? 'Mark as To Do' : 'Mark as Completed',
       child: Checkbox(
         value: t.isCompleted,
         shape: const CircleBorder(),
@@ -312,7 +312,7 @@ class TaskRow extends StatelessWidget {
     final statusWidget = onStatus == null
         ? TaskStatusPill(t.status)
         : PopupMenuButton<String>(
-            tooltip: 'Change status',
+            tooltip: 'Change Status',
             onSelected: onStatus,
             itemBuilder: (_) => [
               for (final s in TaskStatus.all)
